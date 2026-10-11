@@ -77,7 +77,9 @@ hand histories flag.
    takeaways that make chips, and what it staged. Nothing leaves the machine.
 10. **Channels: GTO Wizard plus four the user picked.** Each was checked on
     2026-10-09 for size, cash share in titles, and a full transcript from
-    `youtube-transcript.ai` (7.6k–22.7k words per test video). Videos are
+    `youtube-transcript.ai` (7.6k–22.7k words per test video; since
+    2026-10-11 transcripts come from yt-dlp captions via
+    `research/fetch-transcript.py`, as that site now needs an API key). Videos are
     listed with `yt-dlp --flat-playlist --print
     "%(id)s\t%(view_count)s\t%(duration)s\t%(title)s" <channel>/videos`.
 

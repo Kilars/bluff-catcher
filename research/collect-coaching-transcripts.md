@@ -26,15 +26,18 @@ runnable prompt for **step 1: collection**. Extraction (step 2) and synthesis
 7. **First pass — small pilot, 3–5 MTT videos.** Prove the schema, review, then
    scale.
 
-## Transcript method (verified working 2026-09-21)
+## Transcript method (yt-dlp captions since 2026-10-11)
 
 ```bash
-curl -sS --max-time 40 "https://youtube-transcript.ai/transcript/{VIDEO_ID}.txt"
+python3 research/fetch-transcript.py {VIDEO_ID}
 ```
 
-- Plain GET, no auth, Cloudflare-cached ~24h. Returns a metadata header
-  (title, source, language, duration, word count) then `## Transcript` with
-  `[m:ss]` timestamps.
+- Pulls YouTube's English captions (manual first, else auto) with yt-dlp and
+  writes `raw/{VIDEO_ID}.txt`: a metadata header (title, source, duration, word
+  count), then `## Transcript` with `[m:ss]` blocks about 30s long.
+  `dedup-captions.py` reads the same format.
+- Until 2026-10-10 the source was `youtube-transcript.ai` (plain `curl`, no
+  auth). It now needs an API key with 10 requests a day, so it was dropped.
 - **Do not use WebFetch** to capture the text — it paraphrases via a small model.
   `curl` returns verbatim; WebFetch is fine only for a quick "does a transcript
   exist" probe.

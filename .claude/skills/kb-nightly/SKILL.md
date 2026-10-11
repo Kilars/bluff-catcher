@@ -21,7 +21,7 @@ transcripts directory and the commands below.
 in them.
 
 The timer runs this skill in `dontAsk` mode with a fixed allowlist: `yt-dlp`,
-`curl`, the two helpers below by absolute path, `wc`, `date`, `ls`, and the
+`curl`, the three helpers below by absolute path, `wc`, `date`, `ls`, and the
 file tools. Anything else is denied, so don't write ad-hoc scripts. Shell
 redirection (`>`), pipes and chained commands (`;`, `&&`) are denied too: use
 `curl -o` and `yt-dlp --print-to-file`, one command per call.
@@ -123,17 +123,22 @@ pick the same video twice.
 ## 3. Pull and clean
 
 ```bash
-curl -sS --max-time 60 -o research/coaching-transcripts/raw/<id>.txt "https://youtube-transcript.ai/transcript/<id>.txt"
+python3 /home/larsski/Code/bluff-catcher/research/fetch-transcript.py <id>
 ```
 
-A transcript is usable if the header word count is at least 1500 and the body is
-real speech, not `[Music]`. Tell two failures apart:
-- **No usable transcript** (the site answered, but the result is empty, music
-  or too short): `set <id> skip:transcript`, permanently.
-- **Fetch error** (timeout, connection error, HTTP error or a non-transcript
-  page): the source is down, not the video. `set <id> retry:<n>` (n = 1,
-  2, 3). `top` lists `retry:` rows alongside `scored` ones on later nights.
-  At `retry:3`, `set <id> skip:fetch`.
+It pulls the video's English YouTube captions with yt-dlp, writes
+`raw/<id>.txt` and prints one status line. The first word of that line decides
+what to do next:
+- `OK`: check the transcript is usable. The header word count must be at
+  least 1500, and the body must be real speech, not `[Music]`. If it isn't,
+  `set <id> skip:transcript`, permanently.
+- `NOSUBS` (the video has no English captions) or `UNAVAILABLE` (private,
+  members-only or removed): `set <id> skip:transcript`, permanently.
+- `ERROR` (timeout, network error, throttling): the fetch failed, not the
+  video. `set <id> retry:<n>` (n = 1, 2, 3). `top` lists `retry:` rows
+  alongside `scored` ones on later nights. At `retry:3`, `set <id> skip:fetch`.
+  If two videos in one run both get `ERROR`, the source is down: stop, and say
+  so in the digest.
 
 Then pick the next video. Make at most 3 attempts per run.
 If all three fail, write a digest entry saying so and stop.
